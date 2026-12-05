@@ -1,0 +1,139 @@
+import React, { useState, useEffect } from 'react';
+import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
+import { Calendar, Clock, MapPin, User } from 'lucide-react';
+
+const AttendeeSchedule = () => {
+  const { showToast } = useToast();
+  const [expos, setExpos] = useState([]);
+  const [selectedExpo, setSelectedExpo] = useState('');
+  const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch all expos for selection
+  const fetchExpos = async () => {
+    try {
+      const res = await api.get('/expos');
+      const expoList = res.data?.expos || res.data || [];
+      setExpos(expoList);
+      if (expoList.length > 0) setSelectedExpo(expoList[0]._id);
+    } catch (err) {
+      showToast('Failed to load expos list', 'error');
+    }
+  };
+
+  useEffect(() => {
+    fetchExpos();
+  }, []);
+
+  // Fetch sessions for the selected expo
+  const fetchSessions = async () => {
+    if (!selectedExpo) return;
+    setLoading(true);
+    try {
+      const res = await api.get(`/sessions/expo/${selectedExpo}`);
+      const sessionList = res.data?.sessions || res.data || [];
+      setSessions(sessionList);
+    } catch (err) {
+      setSessions([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSessions();
+  }, [selectedExpo]);
+
+  // Helper function to safely render speaker details (handles Object or String)
+  const renderSpeakerName = (speaker) => {
+    if (!speaker) return 'TBA';
+    if (typeof speaker === 'object') {
+      return `${speaker.name || 'TBA'}${speaker.designation ? ` (${speaker.designation})` : ''}`;
+    }
+    return speaker;
+  };
+
+  return (
+    <div style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '3rem' }}>
+      
+      {/* Header */}
+      <div style={{ marginBottom: '2rem' }}>
+        <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+          Event Sessions & Timetable
+        </h2>
+        <p style={{ color: '#64748b', fontSize: '0.95rem', marginTop: '0.25rem' }}>
+          Select an expo event to view its scheduled talks, keynotes, and panel sessions.
+        </p>
+      </div>
+
+      {/* Select Expo Dropdown */}
+      <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', alignItems: 'center', backgroundColor: '#fff', padding: '1.25rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+        <label style={{ fontWeight: 600, color: '#1e293b', whiteSpace: 'nowrap' }}>Choose Event:</label>
+        <select
+          value={selectedExpo}
+          onChange={(e) => setSelectedExpo(e.target.value)}
+          style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.95rem' }}
+        >
+          {expos.map((expo) => (
+            <option key={expo._id} value={expo._id}>{expo.title || expo.name}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Sessions List */}
+      {loading ? (
+        <div className="card text-center" style={{ padding: '3rem' }}>Loading event sessions...</div>
+      ) : sessions.length === 0 ? (
+        <div className="card text-center" style={{ padding: '4rem', backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+          <Calendar size={40} style={{ color: '#94a3b8', marginBottom: '10px' }} />
+          <h3 style={{ margin: '0 0 4px 0', color: '#1e293b' }}>No Sessions Scheduled</h3>
+          <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>There are no sessions published for this specific event yet.</p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {sessions.map((session) => (
+            <div
+              key={session._id}
+              style={{
+                backgroundColor: '#fff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#0f172a' }}>
+                  {session.title}
+                </h3>
+                <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '4px 12px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Clock size={14} /> {session.time || `${session.startTime || ''} - ${session.endTime || ''}`}
+                </span>
+              </div>
+
+              <p style={{ color: '#64748b', fontSize: '0.95rem', margin: 0, lineHeight: '1.5' }}>
+                {session.description}
+              </p>
+
+              <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', paddingTop: '8px', borderTop: '1px solid #f1f5f9', fontSize: '0.85rem', color: '#475569' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <User size={15} color="#2563eb" /> <b>Speaker:</b> {renderSpeakerName(session.speaker)}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <MapPin size={15} color="#2563eb" /> <b>Location / Hall:</b> {session.location || session.hall || 'Main Stage'}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default AttendeeSchedule;

@@ -1,0 +1,3 @@
+const buckets=new Map();
+const rateLimit=({windowMs=900000,max=100}={})=>(req,res,next)=>{const key=req.ip+':'+req.path,now=Date.now();let b=buckets.get(key);if(!b||now-b.start>windowMs)b={start:now,count:0};b.count++;buckets.set(key,b);if(b.count>max)return res.status(429).json({success:false,message:'Too many requests. Please try again later.'});next();};
+const securityHeaders=(req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');next()};module.exports={rateLimit,securityHeaders};
