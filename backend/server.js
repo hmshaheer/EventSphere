@@ -12,6 +12,7 @@ dotenv.config();
 
 // Database Connection
 const connectDB = require('./config/db');
+const { ensureDB, getLastDbError } = require('./config/db');
 connectDB();
 
 // Route Handlers
@@ -61,12 +62,17 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Every API call first makes sure MongoDB is connected (retries after a failed cold start)
+app.use('/api', ensureDB);
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
+  const dbState = ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown';
   res.status(200).json({
     status: 'ok',
     // 1 = connected to MongoDB Atlas. Anything else means the database is NOT connected.
-    database: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown',
+    database: dbState,
+    ...(dbState !== 'connected' && getLastDbError() ? { databaseError: String(getLastDbError()).slice(0, 140) } : {}),
     service: 'EventSphere Management API',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
