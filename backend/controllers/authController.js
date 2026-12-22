@@ -158,8 +158,8 @@ const forgotPassword = async (req, res, next) => {
     const rawOtp = crypto.randomInt(100000, 999999).toString();
     const codeHash = crypto.createHash('sha256').update(rawOtp).digest('hex');
 
-    user.resetOtp = rawOtp;
-    user.resetOtpExpireAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+    user.resetOtp = undefined; // the plain code is never stored, only its hash
+    user.resetOtpExpireAt = undefined;
     user.resetCodeHash = codeHash;
     user.resetCodeExpires = Date.now() + 10 * 60 * 1000;
     user.resetCodeAttempts = 0;
@@ -188,9 +188,11 @@ const forgotPassword = async (req, res, next) => {
       user.resetCodeExpires = undefined;
       await user.save({ validateBeforeSave: false });
 
+      console.error('[forgot-password] email failed:', emailError.reason || '', emailError.message);
       return res.status(500).json({
         success: false,
-        message: 'Email could not be sent. Please check SMTP/Email configuration.',
+        reason: emailError.reason || 'EMAIL_FAILED',
+        message: emailError.reason ? emailError.message : 'Email could not be sent. Please check the email configuration.',
       });
     }
   } catch (error) {

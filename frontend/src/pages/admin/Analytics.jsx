@@ -266,8 +266,10 @@ const AdminAnalytics = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '0.75rem' }}>
           {[
             { to: '/admin/expos', label: 'Manage Expos', icon: <CalendarDays size={15} /> },
+            { to: '/admin/exhibitors', label: 'Review Exhibitors', icon: <Building2 size={15} /> },
             { to: '/admin/booths', label: 'Configure Booths', icon: <BarChart3 size={15} /> },
             { to: '/admin/schedule', label: 'Schedule Sessions', icon: <Users size={15} /> },
+            { to: '/admin/feedback', label: 'View Feedback', icon: <Star size={15} /> },
           ].map((link) => (
             <Link key={link.to} to={link.to} className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'flex-start' }}>
               {link.icon} {link.label}

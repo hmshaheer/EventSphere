@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, UserCheck } from 'lucide-react';
+import { LogOut, UserCheck, Menu } from 'lucide-react';
 
-const Navbar = () => {
+const Navbar = ({ onToggleMobileSidebar }) => {
   const navigate = useNavigate();
   const [role, setRole] = useState('');
 
@@ -52,6 +52,11 @@ const Navbar = () => {
   return (
     <nav className="top-nav">
       <div className="top-nav-left">
+        {onToggleMobileSidebar && (
+          <button type="button" className="mobile-sidebar-toggle-btn" onClick={onToggleMobileSidebar} aria-label="Open menu">
+            <Menu size={22} />
+          </button>
+        )}
         <Link to="/" className="top-nav-brand">
           <span className="top-nav-mark">ES</span>
           <span>EventSphere</span>
@@ -67,7 +72,7 @@ const Navbar = () => {
               <span>{role}</span>
             </div>
             <button onClick={handleLogout} className="top-nav-logout">
-              <LogOut size={16} /> Logout
+              <LogOut size={16} /> <span className="top-nav-logout-text">Logout</span>
             </button>
           </>
         ) : (

@@ -136,9 +136,9 @@ const ExhibitorApplications = () => {
             const isApplied = appliedExpos.has(expo._id);
             const themeColor = THEME_COLORS[expo.theme] || 'var(--primary-text)';
             return (
-              <div key={expo._id} className="card" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', borderLeft: `4px solid ${themeColor}` }}>
+              <div key={expo._id} className="card row-card" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', borderLeft: `4px solid ${themeColor}` }}>
                 {/* Icon */}
-                <div style={{ width: 48, height: 48, borderRadius: '12px', backgroundColor: `color-mix(in srgb, ${themeColor} 15%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div className="row-card-icon" style={{ width: 48, height: 48, borderRadius: '12px', backgroundColor: `color-mix(in srgb, ${themeColor} 15%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Building2 size={22} style={{ color: themeColor }} />
                 </div>
 

@@ -7,6 +7,35 @@ import { useEffect } from 'react';
 const TILT_SELECTOR = '.card, .stat-card, .expo-showcase-card, .feature-card, .tilt, .auth-mini-stat';
 
 const GlobalFX = () => {
+  // Tables turn into stacked cards on phones: copy each column header onto its cells (data-label).
+  useEffect(() => {
+    let raf = 0;
+    const labelTables = () => {
+      document.querySelectorAll('table').forEach((table) => {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        if (!heads.length) return;
+        table.classList.add('rt');
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+          let col = 0;
+          [...tr.children].forEach((td) => {
+            if (td.tagName !== 'TD') return;
+            if (td.colSpan > 1) { td.classList.add('rt-full'); col += td.colSpan; return; }
+            if (!td.hasAttribute('data-label') || td.dataset.auto === '1') {
+              td.setAttribute('data-label', heads[col] || '');
+              td.dataset.auto = '1';
+            }
+            col += 1;
+          });
+        });
+      });
+    };
+    const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(labelTables); };
+    schedule();
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => { observer.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+
   useEffect(() => {
     const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

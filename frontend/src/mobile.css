@@ -1,0 +1,147 @@
+/* =====================================================================
+   EventSphere - mobile & tablet layer (imported last, so it wins).
+   Many pages use inline styles for layout, hence the attribute selectors
+   and !important below. Breakpoints: 900px (tablet), 700px (phone), 420px (small phone).
+   ===================================================================== */
+
+html, body { max-width: 100%; overflow-x: clip; }
+img, svg, video, canvas { max-width: 100%; }
+.main-wrapper, .content-viewport { min-width: 0; }
+.content-viewport :is(div, section, form, article, main, label) { min-width: 0; }
+
+/* Hamburger (only exists in dashboard layouts, only visible on tablet/phone) */
+.mobile-sidebar-toggle-btn {
+  display: none;
+  align-items: center; justify-content: center;
+  width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 12px; cursor: pointer;
+  background: var(--primary-soft); color: var(--primary-text);
+  border: 1px solid var(--primary-border);
+  padding: 0;
+}
+.top-nav-left { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+
+/* ------------------------------ tablet ------------------------------ */
+@media (max-width: 900px) {
+  .mobile-sidebar-toggle-btn { display: inline-flex; }
+
+  .top-nav { z-index: 60; padding: 0.55rem 0.9rem; gap: 0.6rem; }
+  .top-nav-right { gap: 0.5rem; min-width: 0; }
+
+  /* Sidebar becomes an off-canvas drawer */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: min(84vw, 310px); max-width: 310px;
+    height: 100vh; height: 100dvh;
+    overflow-y: auto; overscroll-behavior: contain;
+    z-index: 120;
+    transform: translateX(-105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: none;
+  }
+  .sidebar.mobile-open { transform: translateX(0); box-shadow: 18px 0 50px -10px rgba(0, 0, 0, 0.8); }
+  .sidebar-mobile-backdrop { z-index: 110; background: rgba(4, 5, 14, 0.72); }
+  .sidebar-close-mobile-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-left: auto; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+  .sidebar-brand { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .nav-item { min-height: 46px; }
+
+  .content-viewport { padding: 1.25rem 1rem 2rem; }
+  .app-container { width: 100%; }
+}
+
+/* ------------------------------ phone ------------------------------- */
+@media (max-width: 700px) {
+  .content-viewport { padding: 1rem 0.9rem 2rem; }
+  .content-viewport h2 { font-size: 1.4rem !important; line-height: 1.25; }
+  .content-viewport h3 { font-size: 1.05rem; }
+  .content-viewport > * > p, .content-viewport h2 + p { font-size: 0.92rem; }
+
+  /* Inline grids collapse to one column (stat grids keep their own responsive sizing) */
+  [style*="grid-template-columns"]:not(.stat-tiles):not(.stats-grid):not(.keep-cols) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.75rem !important; }
+  .stat-card { padding: 0.9rem !important; gap: 0.5rem; }
+  .stat-card .stat-value { font-size: 1.4rem; }
+  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .stat-tile { padding: 0.9rem; }
+  .stat-tile-value { font-size: 1.5rem; }
+
+  /* Rows with space-between wrap instead of squeezing */
+  [style*="justify-content: space-between"] { flex-wrap: wrap !important; row-gap: 0.6rem; }
+  [style*="display: flex"][style*="gap"] { min-width: 0; }
+
+  /* Cards */
+  .card, .card[style*="padding"] { padding: 1rem !important; }
+  [style*="padding: 2.5rem 2rem"] { padding: 1.4rem 1.1rem !important; }
+  [style*="padding: 2rem"] { padding: 1.25rem !important; }
+
+  /* Row cards (expo applications, etc.) stack */
+  .row-card { flex-wrap: wrap !important; align-items: flex-start !important; gap: 0.85rem !important; }
+  .row-card-icon { display: none !important; }
+  .row-card > div:last-child:not(:only-child) { width: 100%; }
+  .row-card .btn { width: 100%; justify-content: center; }
+
+  /* Forms: 16px stops iOS from zooming in, and bigger touch targets */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, .form-input, .form-select {
+    font-size: 16px !important; min-height: 44px; max-width: 100%;
+  }
+  textarea { min-height: 96px; }
+  .btn { min-height: 42px; }
+  .btn-sm { min-height: 38px; }
+  .form-grid-2 { grid-template-columns: 1fr !important; }
+  button, a, select { touch-action: manipulation; }
+
+  /* Filter chips / tabs scroll sideways instead of wrapping into a mess */
+  .chip-row, .tab-row { display: flex; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+
+  /* Modals & fixed overlays never exceed the screen */
+  [style*="position: fixed"] > div { max-width: calc(100vw - 1.5rem) !important; max-height: 90vh; overflow-y: auto; }
+
+  /* Tables -> stacked cards (cells are labelled by GlobalFX) */
+  div:has(> table.rt) { border: 0 !important; background: transparent !important; overflow: visible !important; }
+  .table-responsive:has(table.rt) { border: 0 !important; }
+  table.rt, table.rt tbody, table.rt tr, table.rt td { display: block; width: 100%; }
+  table.rt thead { display: none; }
+  table.rt { border: 0 !important; background: transparent !important; }
+  table.rt tbody tr {
+    margin: 0 0 0.85rem; padding: 0.35rem 0.2rem;
+    border: 1px solid var(--border) !important; border-radius: 14px;
+    background: var(--surface) !important;
+  }
+  table.rt td {
+    padding: 0.55rem 0.9rem !important; border: 0 !important; text-align: left !important;
+    word-break: break-word;
+  }
+  table.rt td + td { border-top: 1px solid var(--border) !important; }
+  table.rt td::before {
+    content: attr(data-label); display: block; margin-bottom: 0.2rem;
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint);
+  }
+  table.rt td[data-label=""]::before, table.rt td.rt-full::before { display: none; }
+  table.rt td:last-child button, table.rt td:last-child .btn { margin-top: 0.15rem; }
+}
+
+/* --------------------------- small phones --------------------------- */
+@media (max-width: 520px) {
+  .top-nav-role > span:last-child { display: none; }
+  .top-nav-role { padding: 0.25rem; }
+  .top-nav-logout { padding: 0.5rem 0.6rem; }
+  .top-nav-logout-text { display: none; }
+  .home-section { padding-left: 1rem; padding-right: 1rem; }
+  .home-hero { padding-left: 1rem; padding-right: 1rem; }
+  .auth-form-column, .auth-brand-column { padding-left: 1rem; padding-right: 1rem; }
+  .otp-digit-input { width: 40px !important; height: 48px !important; }
+  .toast-container, [class*="toast"] { max-width: calc(100vw - 1.5rem); }
+}
+
+@media (max-width: 380px) {
+  .content-viewport { padding-left: 0.7rem; padding-right: 0.7rem; }
+  .stats-grid, .stat-tiles { grid-template-columns: minmax(0, 1fr) !important; }
+  .brand-title { font-size: 1rem; }
+}
+
+/* Landscape phones / short screens: keep the drawer scrollable */
+@media (max-height: 520px) and (max-width: 900px) {
+  .sidebar-nav { padding-bottom: 1rem; }
+}

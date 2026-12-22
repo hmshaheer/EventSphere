@@ -107,7 +107,8 @@ const ExpoDetails = () => {
       {/* Header Banner */}
       <div
         style={{
-          backgroundColor: 'var(--text)',
+          background: 'linear-gradient(135deg, #1b2250 0%, #0f1432 60%, #181033 100%)',
+          border: '1px solid var(--border-strong)',
           color: '#ffffff',
           borderRadius: 'var(--radius-lg)',
           padding: '2.5rem 2rem',

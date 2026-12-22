@@ -13,6 +13,7 @@ dotenv.config();
 // Database Connection
 const connectDB = require('./config/db');
 const { ensureDB, getLastDbError } = require('./config/db');
+const { isEmailConfigured } = require('./utils/sendEmail');
 connectDB();
 
 // Route Handlers
@@ -73,6 +74,7 @@ app.get('/api/health', (req, res) => {
     // 1 = connected to MongoDB Atlas. Anything else means the database is NOT connected.
     database: dbState,
     ...(dbState !== 'connected' && getLastDbError() ? { databaseError: String(getLastDbError()).slice(0, 140) } : {}),
+    email: isEmailConfigured() ? 'configured' : 'not-configured',
     service: 'EventSphere Management API',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),

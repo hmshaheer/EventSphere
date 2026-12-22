@@ -3,6 +3,17 @@ import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { Calendar, Clock, MapPin, User } from 'lucide-react';
 
+const fmtDT = (v) => {
+  if (!v) return '';
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+const fmtT = (v) => {
+  if (!v) return '';
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+};
+
 const AttendeeSchedule = () => {
   const { showToast } = useToast();
   const [expos, setExpos] = useState([]);
@@ -68,12 +79,12 @@ const AttendeeSchedule = () => {
       </div>
 
       {/* Select Expo Dropdown */}
-      <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', alignItems: 'center', backgroundColor: 'var(--surface)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--border)' }}>
+      <div style={{ marginBottom: '2rem', display: 'flex', flexWrap: 'wrap', gap: '0.6rem 1rem', alignItems: 'center', backgroundColor: 'var(--surface)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--border)' }}>
         <label style={{ fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap' }}>Choose Event:</label>
         <select
           value={selectedExpo}
           onChange={(e) => setSelectedExpo(e.target.value)}
-          style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '0.95rem' }}
+          style={{ flex: '1 1 220px', minWidth: 0, padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '0.95rem' }}
         >
           {expos.map((expo) => (
             <option key={expo._id} value={expo._id}>{expo.title || expo.name}</option>
@@ -111,7 +122,7 @@ const AttendeeSchedule = () => {
                   {session.title}
                 </h3>
                 <span style={{ backgroundColor: 'var(--primary-soft)', color: 'var(--primary-text)', padding: '4px 12px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Clock size={14} /> {session.time || `${session.startTime || ''} - ${session.endTime || ''}`}
+                  <Clock size={14} /> {session.time || `${fmtDT(session.startTime)} - ${fmtT(session.endTime)}`}
                 </span>
               </div>
 

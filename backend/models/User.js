@@ -83,6 +83,19 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(doc, ret) {
+        delete ret.password;
+        delete ret.resetOtp;
+        delete ret.resetOtpExpireAt;
+        delete ret.resetCodeHash;
+        delete ret.resetCodeExpires;
+        delete ret.resetCodeAttempts;
+        delete ret.resetTokenHash;
+        delete ret.resetTokenExpires;
+        return ret;
+      },
+    },
   }
 );
 
